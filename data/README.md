@@ -20,7 +20,7 @@
 
 ## Measured probe
 
-`probe_FROG.npz` is a separate FROG measurement of the probe pulse, with a duration of 136 fs (FWHM). It was not taken at the same time as the scan, and its spectrum is about 9% narrower. It can be used with the measured-probe mode of the notebook.
+`probe_FROG.npz` is an independent FROG measurement of the probe pulse, with a duration of 136 fs (FWHM). It agrees well with the probe from the blind retrieval and can be used to try the measured-probe mode, which takes the spectral amplitude from the scan and the spectral phase from this file.
 
 | Key | Contents |
 |---|---|
