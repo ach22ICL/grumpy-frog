@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grumpy-frog"
+dynamic = ["version"]
+description = "Retrieve a sample's complex time-varying modulation and the probe pulse from a pump-probe spectrogram"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Anthony C. Harwood", email = "a.harwood22@imperial.ac.uk"}, {name = "Sean Z. J. Lim"}]
+dependencies = ["numpy", "scipy"]
+
+[project.optional-dependencies]
+notebook = ["matplotlib", "jupyterlab"]
+
+[project.urls]
+Repository = "https://github.com/ach22ICL/grumpy-frog"
+Paper = "https://arxiv.org/abs/2605.21432"
+
+[tool.setuptools]
+packages = ["grumpy_frog"]
+
+[tool.setuptools.dynamic]
+version = {attr = "grumpy_frog.__version__"}

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: Please cite the Optica paper if you use this code or data.
+title: GRUMPY FROG
+type: software
+license: MIT
+authors:
+  - {family-names: Harwood, given-names: Anthony C.}
+  - {family-names: Lim, given-names: Sean Z. J.}
+preferred-citation:
+  type: article
+  title: Intraband and Interband Competition Drives Ultrafast Modulations of Indium Tin Oxide
+  authors:
+    - {family-names: Harwood, given-names: Anthony C.}
+    - {family-names: Lim, given-names: Sean Z. J.}
+    - {family-names: Raziman, given-names: T. V.}
+    - {family-names: Li, given-names: Yan}
+    - {family-names: Stones, given-names: Joseph}
+    - {family-names: Tisch, given-names: John W. G.}
+    - {family-names: Horsley, given-names: Simon A. R.}
+    - {family-names: Vezzoli, given-names: Stefano}
+    - {family-names: Pendry, given-names: John B.}
+    - {family-names: Sapienza, given-names: Riccardo}
+  journal: Optica
+  volume: 13
+  start: 1943
+  end: 1950
+  year: 2026
