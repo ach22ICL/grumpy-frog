@@ -44,7 +44,7 @@ The parameters depend on the dataset and the defaults suit only the example scan
 - `N_thresh` sets the background cut. Raise it if noise remains around the trace and lower it if signal is lost.
 - `Probe_FWHM` should be close to the real probe duration.
 - `iter_per_scan` should be large enough for the rms error to plateau.
-- The phase long after the pump converges much more slowly than the rms error and also depends on `N_thresh`. In the example scan it is still changing after the rms error has plateaued, so repeat the retrieval with more iterations and a different threshold before interpreting it. The retrieval stops early when the rms error stalls, which is set by `rel_tol` and `stall_iters` in `GRUMPY_FROG`.
+- The phase long after the pump is only weakly constrained by the trace. In the example scan it varies by about 0.1 rad between retrievals with the same rms error, and by up to about 0.2 rad with `N_thresh`, so include this in the uncertainty before interpreting it.
 - `bootstrap_iterations` should be at least 10 for meaningful error bars.
 
 ## Changes from earlier versions
