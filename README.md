@@ -33,7 +33,7 @@ from grumpy_frog import GRUMPY_FROG, prep_dataset
 | `GRUMPY_FROG.ipynb` | Guided retrieval of a single scan |
 | `grumpy_frog/GROG.py` | Retrieval algorithm, phase referencing and error estimation |
 | `grumpy_frog/GROG_data.py` | Loading and preparation of measured scans |
-| `data/` | Example scan and its description |
+| `data/` | Example scan, measured probe and their description |
 | `tests/test_synthetic.py` | Retrieval check against a known probe and modulation |
 
 ## Using your own data
@@ -49,7 +49,7 @@ The parameters depend on the dataset and the defaults suit only the example scan
 
 ## Using a measured probe
 
-By default the retrieval is blind, meaning that it finds the probe and the modulation together. If the probe has been measured separately, for example with FROG, set `probe_file` in Step 3 of the notebook, or use `mode='KNOWN_PROBE'` in a script, to hold the probe fixed and retrieve only the modulation.
+By default the retrieval is blind, meaning that it finds the probe and the modulation together. If the probe has been measured separately, for example with FROG, set `probe_file` in Step 3 of the notebook (the example is `data/probe_FROG.npz`), or use `mode='KNOWN_PROBE'` in a script, to hold the probe fixed and retrieve only the modulation.
 
 ```python
 P = prep_probe(t, intensity, phase, t_P, spectrum=input_spectrum)
