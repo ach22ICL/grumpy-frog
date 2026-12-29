@@ -139,10 +139,14 @@ def gaussian_pulse(t, fwhm, wc, phi_ce):
 
 
 def GRUMPY_FROG(P_cur, G_cur, I_meas_f, threshold, max_iter, mode='BLIND', gate=None, weights=None):
-    # mode: 'BLIND' retrieves both P and G (default); 'XFROG' keeps G fixed to the known `gate`.
+    # mode: 'BLIND' retrieves both P and G (default).
+    #   'KNOWN_PROBE' keeps P fixed to P_cur and retrieves only G (see prep_probe for a measured probe).
+    #   'XFROG' keeps G fixed to the known `gate` and retrieves only P.
     # weights: optional per-pixel weights (same shape as I_meas_f), e.g. bootstrap counts from
     #   resample_weights. Pixels with weight 0 are left out of the projection; all weights enter
     #   the RMS error. None = every pixel weight 1 (normal retrieval).
+    if mode.upper() not in ('BLIND', 'KNOWN_PROBE', 'XFROG'):
+        raise ValueError(f"mode must be 'BLIND', 'KNOWN_PROBE' or 'XFROG', not {mode!r}")
     mask = None if weights is None else (weights > 0)
     w = np.ones_like(I_meas_f) if weights is None else weights
 
@@ -166,13 +170,14 @@ def GRUMPY_FROG(P_cur, G_cur, I_meas_f, threshold, max_iter, mode='BLIND', gate=
                 break
         
         # Update pulse
-        S_proj = project(P_cur, G_cur, np.sqrt(I_meas_f), mask)
-        P_cur = next_P(G_cur, S_proj)
-        P_cur /= np.max(np.abs(P_cur))
+        if mode.upper() != 'KNOWN_PROBE':
+            S_proj = project(P_cur, G_cur, np.sqrt(I_meas_f), mask)
+            P_cur = next_P(G_cur, S_proj)
+            P_cur /= np.max(np.abs(P_cur))
 
         S_proj = project(P_cur, G_cur, np.sqrt(I_meas_f), mask)
 
-        if mode.upper() == 'BLIND':
+        if mode.upper() in ('BLIND', 'KNOWN_PROBE'):
             G_cur = next_G(P_cur, S_proj)
         elif mode.upper() == 'XFROG':
             G_cur = gate

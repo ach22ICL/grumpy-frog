@@ -124,6 +124,41 @@ def prep_dataset(file, N_thresh):
     return taus, freqs_FT, GFROG_exp, f0, t_P, t_G, input_spectrum
 
 
+def prep_probe(t, intensity, phase, t_P, t_phase=None, spectrum=None):
+    """
+    Put a separately measured probe (e.g. from FROG) on the retrieval grid, for mode='KNOWN_PROBE'.
+
+    t, intensity     time [fs] and intensity of the measured probe
+    phase, t_phase   phase [rad] and its time axis (t_phase=None: same as t). Outside t_phase the
+                     phase is held at its end values.
+    t_P              retrieval time axis from prep_dataset
+    spectrum         optional pre-pump spectrum on the retrieval grid (input_spectrum from prep_dataset).
+                     If given, the probe takes its spectral amplitude from the scan and only its
+                     spectral phase from the measurement.
+
+    SHG FROG cannot tell E(t) from its time-reversed conjugate. If the retrieval fits badly, try
+    np.conj(P[::-1]).
+    """
+    t_phase = t if t_phase is None else t_phase
+    amp = np.sqrt(np.clip(np.interp(t_P, t, intensity, left=0, right=0), 0, None))
+    P = amp * np.exp(1j * np.interp(t_P, t_phase, phase))
+    if spectrum is not None:
+        target = np.clip(spectrum, 0, None) / np.max(spectrum)
+        def spec(P):
+            return np.fft.fftshift(np.fft.fft(np.fft.ifftshift(P)))
+        # Centre the measured spectrum on the scan's (carrier offset is arbitrary in FROG)
+        best = None
+        half_width = 5 / (t_P[-1] - t_P[0])          # +/- 5 frequency steps [1/fs]
+        for df in np.linspace(-half_width, half_width, 201):
+            F = spec(P * np.exp(-2j * np.pi * df * t_P))
+            I = np.abs(F)**2 / np.max(np.abs(F)**2)
+            err = np.sum((I - target)**2)
+            if best is None or err < best[0]:
+                best = (err, F)
+        P = np.fft.fftshift(np.fft.ifft(np.fft.ifftshift(np.sqrt(target) * np.exp(1j * np.angle(best[1])))))
+    return P / np.max(np.abs(P))
+
+
 def phase_blanking(ts, ps, p_errs, amps=None, err_max=np.pi/2, amp_min=0.01):
     """
     Blank the PROBE phase where it is not meaningful. Never use this on the gate G.

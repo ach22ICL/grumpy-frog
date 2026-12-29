@@ -44,8 +44,19 @@ The parameters depend on the dataset and the defaults suit only the example scan
 - `N_thresh` sets the background cut. Raise it if noise remains around the trace and lower it if signal is lost.
 - `Probe_FWHM` should be close to the real probe duration.
 - `iter_per_scan` should be large enough for the rms error to plateau.
-- The phase long after the pump is only weakly constrained by the trace. In the example scan it varies by about 0.1 rad between retrievals with the same rms error, and by up to about 0.2 rad with `N_thresh`, so include this in the uncertainty before interpreting it.
+- The phase long after the pump is only weakly constrained by the trace. In the example scan it changes by a few tenths of a radian with `N_thresh`, the number of iterations and how the probe is constrained, while |G| at late times is unaffected. Include this in the uncertainty before interpreting it.
 - `bootstrap_iterations` should be at least 10 for meaningful error bars.
+
+## Using a measured probe
+
+By default the retrieval is blind, meaning that it finds the probe and the modulation together. If the probe has been measured separately, for example with FROG, set `probe_file` in Step 3 of the notebook, or use `mode='KNOWN_PROBE'` in a script, to hold the probe fixed and retrieve only the modulation.
+
+```python
+P = prep_probe(t, intensity, phase, t_P, spectrum=input_spectrum)
+P, G, I_ret, rms = GRUMPY_FROG(P, G_guess, I_exp, 1e-4, 1000, mode='KNOWN_PROBE')
+```
+
+With `spectrum` given, the probe takes its spectral amplitude from the pre-pump part of the scan and only its spectral phase from the measurement. This matters when the two were not taken at the same time, because a small difference in the spectrum gives a poor fit.
 
 ## Changes from earlier versions
 
