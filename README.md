@@ -115,7 +115,7 @@ Earlier versions of this code read the gate one delay step late in `next_P`, whi
 
 Please cite the paper if you use this code or data.
 
-- A. C. Harwood *et al.*, "Intraband and Interband Competition Drives Ultrafast Modulations of Indium Tin Oxide," *Optica* **13**, 1943-1950 (2026).
+- A. C. Harwood *et al.*, "Intraband and Interband Competition Drives Ultrafast Modulations of Indium Tin Oxide," *Optica* **13**, 1943-1950 (2026), https://opg.optica.org/optica/fulltext.cfm?uri=optica-13-10-1943
 - A. C. Harwood, *Nature Reviews Physics* **8**, 772 (2026), https://doi.org/10.1038/s42254-026-01015-7
 
 ## Acknowledgements

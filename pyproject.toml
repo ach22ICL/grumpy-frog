@@ -18,7 +18,8 @@ notebook = ["matplotlib", "jupyterlab"]
 
 [project.urls]
 Repository = "https://github.com/ach22ICL/grumpy-frog"
-Paper = "https://arxiv.org/abs/2605.21432"
+Paper = "https://opg.optica.org/optica/fulltext.cfm?uri=optica-13-10-1943"
+Explainer = "https://www.nature.com/articles/s42254-026-01015-7"
 
 [tool.setuptools]
 packages = ["grumpy_frog"]
