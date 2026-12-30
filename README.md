@@ -34,11 +34,10 @@ Open a terminal (Anaconda Prompt on Windows) in the downloaded folder, which is 
 
 ```
 pip install -r requirements.txt
-python tests/test_synthetic.py
 jupyter lab GRUMPY_FROG.ipynb
 ```
 
-The test retrieves a synthetic scan with a known answer and takes under a minute. The notebook takes a few minutes to run in full, mostly for the error bars, and setting `bootstrap_iterations = 0` makes it much faster. It runs on the example scan as supplied and explains each step, the file format, and how to judge a retrieval. Its saved outputs show the expected result, with an rms error of about 0.0034.
+The notebook takes a few minutes to run in full, mostly for the error bars, and setting `bootstrap_iterations = 0` makes it much faster. It runs on the example scan as supplied and explains each step, the file format, and how to judge a retrieval. Its saved outputs show the expected result, with an rms error of about 0.0034.
 
 To use the functions in your own scripts, install the package directly from GitHub.
 
@@ -66,7 +65,7 @@ P, G, I_ret, rms = GRUMPY_FROG(P_guess, G_guess, I_exp, 1e-4, 1000)
 | `grumpy_frog/GROG.py` | Retrieval algorithm, phase referencing and error estimation |
 | `grumpy_frog/GROG_data.py` | Loading and preparation of measured scans |
 | `data/` | Example scan, measured probe and their description |
-| `tests/test_synthetic.py` | Retrieval check against a known probe and modulation |
+| `tests/` | Check for developers to run after changing the code, not needed to use it |
 
 ## Using your own data
 
@@ -113,10 +112,6 @@ P, G, I_ret, rms = GRUMPY_FROG(P_probe, G_guess, I_exp, 1e-4, 1000, mode='KNOWN_
 
 With `spectrum` given, the probe takes its spectral amplitude from the pre-pump part of the scan and only its spectral phase from the measurement. This matters when the two were not taken at the same time, because a small difference in the spectrum gives a poor fit.
 
-## Changes from earlier versions
-
-Earlier versions of this code read the gate one delay step late in `next_P`, which made the retrieved modulation drift in time as the iterations accumulated. They also estimated errors by interpolating over randomly removed pixels, whereas this version resamples pixels with replacement and adds a resolution error estimated from the pre-pump region. Results may therefore differ slightly from those in the paper.
-
 ## Citation
 
 Please cite the paper if you use this code or data.
@@ -132,10 +127,13 @@ GRUMPY FROG grew out of the FROG chapter of an excellent interactive online book
 
 We recommend it to anyone who wants to learn how these retrieval algorithms work.
 
+We also thank Katherine Ellis for being the source of inspiration for the acronym GRUMPY FROG.
+
 ## Licence
 
 The code is released under the MIT licence (see `LICENSE`).
 
 ## Contact
 
-Anthony C. Harwood, a.harwood22@imperial.ac.uk
+- Anthony C. Harwood, a.harwood22@imperial.ac.uk
+- Sean Z. J. Lim, sean.lim21@imperial.ac.uk
