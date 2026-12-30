@@ -4,9 +4,15 @@
 
 **Generalised Retrieval of Ultrafast Modulations from Pump-probe Yields Frequency-Resolved Optical Gating**
 
-GRUMPY FROG retrieves the complex, time-varying modulation of a sample's reflection or transmission coefficient, together with the complex probe pulse, from a single pump-probe spectrogram. The method assumes that the sample response is non-dispersive across the probe bandwidth, so the measured field is the product of the probe and the modulation.
+Frequency-resolved optical gating (FROG) is one of the standard ways to measure an ultrashort laser pulse. The pulse is mixed with a delayed copy of itself in a nonlinear crystal, and the spectrum of the light that comes out is recorded at each delay to build up a spectrogram. For second-harmonic generation, the generated field is
 
-This repository contains the retrieval code, a guided notebook, and one experimental scan of a 310 nm indium tin oxide film from our Optica paper.
+$$E_\mathrm{SHG}(t, \tau) \propto E(t)\,E(t - \tau).$$
+
+The spectrometer only sees intensity, but because we know how the generated field depends on the pulse, an iterative phase-retrieval algorithm can work backwards from the spectrogram to recover both the amplitude and phase of $E(t)$ (see R. Trebino, *Frequency-Resolved Optical Gating*, Springer, 2000).
+
+GRUMPY FROG borrows the same idea but swaps the nonlinear crystal for a pumped sample, so the probe pulse is now gated by the ultrafast change in the sample's reflection or transmission. From a single pump-probe spectrogram, the algorithm retrieves the complex, time-varying modulation of the sample together with the complex probe pulse. The main assumption is that the sample response is non-dispersive across the probe bandwidth.
+
+This repository contains the retrieval code, a guided notebook, one experimental scan of a 310 nm indium tin oxide film from our Optica paper, and a separate FROG measurement of the probe.
 
 ## How it works
 
