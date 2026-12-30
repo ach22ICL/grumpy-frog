@@ -8,7 +8,23 @@ GRUMPY FROG retrieves the complex, time-varying modulation of a sample's reflect
 
 This repository contains the retrieval code, a guided notebook, and one experimental scan of a 310 nm indium tin oxide film from our Optica paper.
 
+## How it works
+
+If the sample responds instantaneously across the probe bandwidth, the reflected or transmitted field is the product of the probe $P(t)$ and the sample's time-varying Fresnel coefficient $r(t)$, with $r(t)$ shifted by the pump-probe delay $\tau$.
+
+$$E_\mathrm{out}(t, \tau) = P(t)\,r(t - \tau)$$
+
+The spectrum of this field at each delay forms a spectrogram, which constrains $P$ and $r$ in the same way as the nonlinear signal in FROG. The retrieved modulation $G$ is relative to the unpumped sample, so $|G| = 1$ and its phase is zero before the pump arrives. To obtain the absolute $r(t)$, multiply $G$ by a separately measured static coefficient.
+
 ## Getting started
+
+You need Python 3.9 or later. Download the repository with **Code > Download ZIP** and unzip it, or clone it with Git.
+
+```
+git clone https://github.com/ach22ICL/grumpy-frog.git
+```
+
+Open a terminal (Anaconda Prompt on Windows) in the downloaded folder, which is the one that contains this README, and run the following.
 
 ```
 pip install -r requirements.txt
@@ -16,7 +32,7 @@ python tests/test_synthetic.py
 jupyter lab GRUMPY_FROG.ipynb
 ```
 
-The test retrieves a synthetic scan with a known answer and takes a few seconds. The notebook runs on the example scan as supplied and explains each step, the file format, and how to judge a retrieval. Its saved outputs show the expected result, with an rms error of about 0.0034.
+The test retrieves a synthetic scan with a known answer and takes under a minute. The notebook takes a few minutes to run in full, mostly for the error bars, and setting `bootstrap_iterations = 0` makes it much faster. It runs on the example scan as supplied and explains each step, the file format, and how to judge a retrieval. Its saved outputs show the expected result, with an rms error of about 0.0034.
 
 To use the functions in your own scripts, install the package directly from GitHub.
 
@@ -25,7 +41,17 @@ pip install git+https://github.com/ach22ICL/grumpy-frog.git
 ```
 
 ```python
-from grumpy_frog import GRUMPY_FROG, prep_dataset
+import numpy as np
+from grumpy_frog import GRUMPY_FROG, gaussian_pulse, prep_dataset
+
+# Load and prepare the scan (2.5 is the background threshold, N_thresh)
+taus, freqs, I_exp, f0, t_P, t_G, input_spectrum = prep_dataset('data/R_100mW_1300nm.npz', 2.5)
+
+# Starting guesses, a 136 fs Gaussian probe and no modulation
+P_guess = np.sqrt(gaussian_pulse(t_P, 136, 0, 0)['A']) + 0j
+G_guess = np.ones(len(t_G)) + 0j
+
+P, G, I_ret, rms = GRUMPY_FROG(P_guess, G_guess, I_exp, 1e-4, 1000)
 ```
 
 | Path | Contents |
@@ -37,6 +63,23 @@ from grumpy_frog import GRUMPY_FROG, prep_dataset
 | `tests/test_synthetic.py` | Retrieval check against a known probe and modulation |
 
 ## Using your own data
+
+Each scan is a single `.npz` file with the following arrays.
+
+| Key | Contents |
+|---|---|
+| `x` | Delay-stage position in mm, converted to delay assuming a double pass |
+| `y` | Measured spectra, one row per delay and one column per wavelength |
+| `z` | Wavelength in nm (optional, but the default axis is specific to our spectrometer) |
+
+A good dataset has
+
+- a flat pre-pump region, which is used as the reference
+- delay steps no larger than $1/(1.25\,\Delta\nu)$, where $\Delta\nu$ is the full bandwidth of the measured signal
+- no coherent artefacts, which is best achieved with a cross-polarised or non-degenerate pump and probe
+- no pump scatter reaching the spectrometer
+- a high signal-to-noise ratio
+- free-space coupling to the spectrometer, because multi-mode fibres add speckle that the model cannot reproduce
 
 The parameters depend on the dataset and the defaults suit only the example scan. Check these first.
 
@@ -51,9 +94,15 @@ The parameters depend on the dataset and the defaults suit only the example scan
 
 By default the retrieval is blind, meaning that it finds the probe and the modulation together. If the probe has been measured separately, for example with FROG, set `probe_file` in Step 3 of the notebook (the example is `data/probe_FROG.npz`), or use `mode='KNOWN_PROBE'` in a script, to hold the probe fixed and retrieve only the modulation.
 
+Continuing from the script above,
+
 ```python
-P = prep_probe(t, intensity, phase, t_P, spectrum=input_spectrum)
-P, G, I_ret, rms = GRUMPY_FROG(P, G_guess, I_exp, 1e-4, 1000, mode='KNOWN_PROBE')
+from grumpy_frog import prep_probe
+
+probe = np.load('data/probe_FROG.npz')
+P_probe = prep_probe(probe['t'], probe['intensity'], probe['phase_mean'], t_P,
+                     t_phase=probe['t_phase'], spectrum=input_spectrum)
+P, G, I_ret, rms = GRUMPY_FROG(P_probe, G_guess, I_exp, 1e-4, 1000, mode='KNOWN_PROBE')
 ```
 
 With `spectrum` given, the probe takes its spectral amplitude from the pre-pump part of the scan and only its spectral phase from the measurement. This matters when the two were not taken at the same time, because a small difference in the spectrum gives a poor fit.
